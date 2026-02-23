@@ -40,7 +40,8 @@ export function DataTable<T extends { id: string }>({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const filteredData = data.filter((item) => {
+  const safeData = Array.isArray(data) ? data : [];
+  const filteredData = safeData.filter((item) => {
     if (!searchTerm) return true;
     return Object.values(item).some((value) =>
       String(value).toLowerCase().includes(searchTerm.toLowerCase())

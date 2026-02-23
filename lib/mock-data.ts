@@ -41,7 +41,7 @@ export const mockProducts: Product[] = [
     categoryName: 'Electronics',
     stock: 45,
     featured: true,
-    imageUrl: 'https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg',
+    images: ['https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg'],
     createdAt: '2024-02-01T10:00:00Z',
   },
   {
@@ -53,7 +53,7 @@ export const mockProducts: Product[] = [
     categoryName: 'Electronics',
     stock: 32,
     featured: true,
-    imageUrl: 'https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg',
+    images: ['https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg'],
     createdAt: '2024-02-02T10:00:00Z',
   },
   {
@@ -65,7 +65,7 @@ export const mockProducts: Product[] = [
     categoryName: 'Clothing',
     stock: 120,
     featured: false,
-    imageUrl: 'https://images.pexels.com/photos/1192335/pexels-photo-1192335.jpeg',
+    images: ['https://images.pexels.com/photos/1192335/pexels-photo-1192335.jpeg'],
     createdAt: '2024-02-03T10:00:00Z',
   },
   {
@@ -77,7 +77,7 @@ export const mockProducts: Product[] = [
     categoryName: 'Sports',
     stock: 65,
     featured: true,
-    imageUrl: 'https://images.pexels.com/photos/2529148/pexels-photo-2529148.jpeg',
+    images: ['https://images.pexels.com/photos/2529148/pexels-photo-2529148.jpeg'],
     createdAt: '2024-02-04T10:00:00Z',
   },
   {
@@ -89,7 +89,7 @@ export const mockProducts: Product[] = [
     categoryName: 'Home & Garden',
     stock: 28,
     featured: false,
-    imageUrl: 'https://images.pexels.com/photos/4505447/pexels-photo-4505447.jpeg',
+    images: ['https://images.pexels.com/photos/4505447/pexels-photo-4505447.jpeg'],
     createdAt: '2024-02-05T10:00:00Z',
   },
 ];

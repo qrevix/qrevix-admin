@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { DataTable } from '@/components/admin/DataTable';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import {
   Select,
@@ -18,9 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockOrders } from '@/lib/mock-data';
 import { Order } from '@/lib/types';
-import { Eye } from 'lucide-react';
+import { Eye, ExternalLink } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -31,18 +33,43 @@ import {
 } from '@/components/ui/table';
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
+  // Tracking URL dialog state
+  const [shippingTarget, setShippingTarget] = useState<{ orderId: string } | null>(null);
+  const [trackingUrl, setTrackingUrl] = useState('');
+  const [isShipping, setIsShipping] = useState(false);
+  const [trackingError, setTrackingError] = useState('');
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/orders');
+      const data = await res.json();
+      setOrders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Failed to load orders', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const getStatusColor = (status: string) => {
-    const colors = {
+    const colors: Record<string, string> = {
       completed: 'bg-green-100 text-green-700 border-green-200',
       processing: 'bg-blue-100 text-blue-700 border-blue-200',
+      shipped: 'bg-purple-100 text-purple-700 border-purple-200',
       pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
       cancelled: 'bg-red-100 text-red-700 border-red-200',
     };
-    return colors[status as keyof typeof colors] || 'bg-gray-100 text-gray-700';
+    return colors[status] || 'bg-gray-100 text-gray-700';
   };
 
   const handleViewDetails = (order: Order) => {
@@ -50,19 +77,55 @@ export default function OrdersPage() {
     setIsDetailModalOpen(true);
   };
 
-  const handleStatusChange = (orderId: string, newStatus: string) => {
-    setOrders(
-      orders.map((order) =>
-        order.id === orderId
-          ? { ...order, status: newStatus as Order['status'] }
-          : order
-      )
-    );
-    if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder({
-        ...selectedOrder,
-        status: newStatus as Order['status'],
-      });
+  const handleStatusChange = async (orderId: string, newStatus: string) => {
+    if (newStatus === 'shipped') {
+      // Show tracking URL dialog instead of saving immediately
+      setShippingTarget({ orderId });
+      setTrackingUrl('');
+      setTrackingError('');
+      return;
+    }
+    await saveStatusUpdate(orderId, newStatus);
+  };
+
+  const saveStatusUpdate = async (orderId: string, newStatus: string, url?: string) => {
+    const payload: Record<string, string> = { status: newStatus };
+    if (url) payload.trackingUrl = url;
+
+    const res = await fetch(`/api/orders/${orderId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const json = await res.json();
+      throw new Error(json.error || 'Failed to update order');
+    }
+
+    const updated = await res.json();
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...updated } : o)));
+    if (selectedOrder?.id === orderId) {
+      setSelectedOrder((prev) => prev ? { ...prev, ...updated } : prev);
+    }
+  };
+
+  const handleConfirmShipped = async () => {
+    if (!trackingUrl.trim()) {
+      setTrackingError('Tracking URL is required');
+      return;
+    }
+    if (!shippingTarget) return;
+
+    setIsShipping(true);
+    setTrackingError('');
+    try {
+      await saveStatusUpdate(shippingTarget.orderId, 'shipped', trackingUrl.trim());
+      setShippingTarget(null);
+    } catch (err: any) {
+      setTrackingError(err.message || 'Failed to update status');
+    } finally {
+      setIsShipping(false);
     }
   };
 
@@ -86,19 +149,14 @@ export default function OrdersPage() {
     {
       key: 'total',
       label: 'Total',
-      render: (order: Order) => (
-        <span className="font-semibold">${order.total.toFixed(2)}</span>
-      ),
+      render: (order: Order) => <span className="font-semibold">₹{order.total.toFixed(2)}</span>,
     },
     {
       key: 'status',
       label: 'Status',
       render: (order: Order) => (
-        <Select
-          value={order.status}
-          onValueChange={(value) => handleStatusChange(order.id, value)}
-        >
-          <SelectTrigger className="w-32">
+        <Select value={order.status} onValueChange={(value) => handleStatusChange(order.id, value)}>
+          <SelectTrigger className="w-36">
             <Badge className={getStatusColor(order.status)} variant="outline">
               {order.status}
             </Badge>
@@ -106,6 +164,7 @@ export default function OrdersPage() {
           <SelectContent>
             <SelectItem value="pending">Pending</SelectItem>
             <SelectItem value="processing">Processing</SelectItem>
+            <SelectItem value="shipped">Shipped</SelectItem>
             <SelectItem value="completed">Completed</SelectItem>
             <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
@@ -121,12 +180,7 @@ export default function OrdersPage() {
       key: 'actions',
       label: '',
       render: (order: Order) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => handleViewDetails(order)}
-          className="gap-2"
-        >
+        <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="gap-2">
           <Eye className="w-4 h-4" />
           View
         </Button>
@@ -142,12 +196,57 @@ export default function OrdersPage() {
           <p className="text-gray-600 mt-1">Manage and track customer orders</p>
         </div>
 
-        <DataTable
-          data={orders}
-          columns={columns}
-          searchPlaceholder="Search orders..."
-        />
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          </div>
+        ) : (
+          <DataTable data={orders} columns={columns} searchPlaceholder="Search orders..." />
+        )}
 
+        {/* Tracking URL Dialog */}
+        <Dialog
+          open={!!shippingTarget}
+          onOpenChange={(open) => { if (!open) setShippingTarget(null); }}
+        >
+          <DialogContent className="sm:max-w-[440px]">
+            <DialogHeader>
+              <DialogTitle>Enter Tracking URL</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <p className="text-sm text-gray-600">
+                A tracking URL is required to mark this order as shipped. Paste the courier
+                tracking link below.
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="trackingUrl">Tracking URL</Label>
+                <Input
+                  id="trackingUrl"
+                  placeholder="https://track.courier.com/..."
+                  value={trackingUrl}
+                  onChange={(e) => {
+                    setTrackingUrl(e.target.value);
+                    if (trackingError) setTrackingError('');
+                  }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleConfirmShipped(); }}
+                />
+                {trackingError && (
+                  <p className="text-sm text-red-500">{trackingError}</p>
+                )}
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShippingTarget(null)}>
+                Cancel
+              </Button>
+              <Button onClick={handleConfirmShipped} disabled={isShipping}>
+                {isShipping ? 'Saving...' : 'Mark as Shipped'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Order Detail Dialog */}
         <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
@@ -162,9 +261,7 @@ export default function OrdersPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Status</p>
-                    <Badge className={getStatusColor(selectedOrder.status)}>
-                      {selectedOrder.status}
-                    </Badge>
+                    <Badge className={getStatusColor(selectedOrder.status)}>{selectedOrder.status}</Badge>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Customer</p>
@@ -173,10 +270,22 @@ export default function OrdersPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Order Date</p>
-                    <p className="font-semibold">
-                      {new Date(selectedOrder.createdAt).toLocaleDateString()}
-                    </p>
+                    <p className="font-semibold">{new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
                   </div>
+                  {selectedOrder.trackingUrl && (
+                    <div className="col-span-2">
+                      <p className="text-sm text-gray-600 mb-1">Tracking</p>
+                      <a
+                        href={selectedOrder.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline break-all"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
+                        {selectedOrder.trackingUrl}
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -194,25 +303,15 @@ export default function OrdersPage() {
                       <TableBody>
                         {selectedOrder.items.map((item) => (
                           <TableRow key={item.id}>
-                            <TableCell className="font-medium">
-                              {item.productName}
-                            </TableCell>
+                            <TableCell className="font-medium">{item.productName}</TableCell>
                             <TableCell>{item.quantity}</TableCell>
-                            <TableCell className="text-right">
-                              ${item.price.toFixed(2)}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              ${(item.quantity * item.price).toFixed(2)}
-                            </TableCell>
+                            <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
+                            <TableCell className="text-right">₹{(item.quantity * item.price).toFixed(2)}</TableCell>
                           </TableRow>
                         ))}
                         <TableRow>
-                          <TableCell colSpan={3} className="font-bold text-right">
-                            Total
-                          </TableCell>
-                          <TableCell className="text-right font-bold">
-                            ${selectedOrder.total.toFixed(2)}
-                          </TableCell>
+                          <TableCell colSpan={3} className="font-bold text-right">Total</TableCell>
+                          <TableCell className="text-right font-bold">₹{selectedOrder.total.toFixed(2)}</TableCell>
                         </TableRow>
                       </TableBody>
                     </Table>
@@ -220,9 +319,7 @@ export default function OrdersPage() {
                 </div>
 
                 <div className="flex justify-end gap-3">
-                  <Button variant="outline" onClick={() => setIsDetailModalOpen(false)}>
-                    Close
-                  </Button>
+                  <Button variant="outline" onClick={() => setIsDetailModalOpen(false)}>Close</Button>
                 </div>
               </div>
             )}

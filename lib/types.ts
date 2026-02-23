@@ -15,7 +15,7 @@ export interface Product {
   categoryName?: string;
   stock: number;
   featured: boolean;
-  imageUrl: string;
+  images: string[];
   createdAt: string;
 }
 
@@ -25,7 +25,8 @@ export interface Order {
   customerName: string;
   customerEmail: string;
   total: number;
-  status: 'pending' | 'processing' | 'completed' | 'cancelled';
+  status: 'pending' | 'processing' | 'shipped' | 'completed' | 'cancelled';
+  trackingUrl?: string;
   items: OrderItem[];
   createdAt: string;
 }

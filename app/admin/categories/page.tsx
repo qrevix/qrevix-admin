@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { DataTable } from '@/components/admin/DataTable';
 import { FormModal } from '@/components/admin/FormModal';
@@ -9,20 +9,34 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockCategories } from '@/lib/mock-data';
 import { Category } from '@/lib/types';
 import { Plus } from 'lucide-react';
 
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>(mockCategories);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    slug: '',
-    description: '',
-  });
+  const [formData, setFormData] = useState({ name: '', slug: '', description: '' });
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/categories');
+      const data = await res.json();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Failed to load categories', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleCreate = () => {
     setSelectedCategory(null);
@@ -32,11 +46,7 @@ export default function CategoriesPage() {
 
   const handleEdit = (category: Category) => {
     setSelectedCategory(category);
-    setFormData({
-      name: category.name,
-      slug: category.slug,
-      description: category.description,
-    });
+    setFormData({ name: category.name, slug: category.slug, description: category.description });
     setIsModalOpen(true);
   };
 
@@ -45,31 +55,40 @@ export default function CategoriesPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleSubmit = () => {
-    if (selectedCategory) {
-      setCategories(
-        categories.map((cat) =>
-          cat.id === selectedCategory.id
-            ? { ...cat, ...formData }
-            : cat
-        )
-      );
-    } else {
-      const newCategory: Category = {
-        id: String(categories.length + 1),
-        ...formData,
-        createdAt: new Date().toISOString(),
-      };
-      setCategories([...categories, newCategory]);
+  const handleSubmit = async () => {
+    setIsSaving(true);
+    try {
+      if (selectedCategory) {
+        await fetch(`/api/categories/${selectedCategory.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+      } else {
+        await fetch('/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+      }
+      setIsModalOpen(false);
+      fetchCategories();
+    } catch (err) {
+      console.error('Failed to save category', err);
+    } finally {
+      setIsSaving(false);
     }
-    setIsModalOpen(false);
   };
 
-  const confirmDelete = () => {
-    if (selectedCategory) {
-      setCategories(categories.filter((cat) => cat.id !== selectedCategory.id));
+  const confirmDelete = async () => {
+    if (!selectedCategory) return;
+    try {
+      await fetch(`/api/categories/${selectedCategory.id}`, { method: 'DELETE' });
+      setIsDeleteDialogOpen(false);
+      fetchCategories();
+    } catch (err) {
+      console.error('Failed to delete category', err);
     }
-    setIsDeleteDialogOpen(false);
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -107,19 +126,26 @@ export default function CategoriesPage() {
           </Button>
         </div>
 
-        <DataTable
-          data={categories}
-          columns={columns}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          searchPlaceholder="Search categories..."
-        />
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          </div>
+        ) : (
+          <DataTable
+            data={categories}
+            columns={columns}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            searchPlaceholder="Search categories..."
+          />
+        )}
 
         <FormModal
           open={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           title={selectedCategory ? 'Edit Category' : 'Add Category'}
           onSubmit={handleSubmit}
+          isLoading={isSaving}
         >
           <div className="space-y-4">
             <div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { DataTable } from '@/components/admin/DataTable';
 import { FormModal } from '@/components/admin/FormModal';
@@ -17,13 +17,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockProducts, mockCategories } from '@/lib/mock-data';
-import { Product } from '@/lib/types';
+import { Product, Category } from '@/lib/types';
+import { ImageUpload } from '@/components/admin/ImageUpload';
 import { Plus, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -34,20 +37,36 @@ export default function ProductsPage() {
     categoryId: '',
     stock: '',
     featured: false,
-    imageUrl: '',
+    images: [] as string[],
   });
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [productsRes, categoriesRes] = await Promise.all([
+        fetch('/api/products'),
+        fetch('/api/categories'),
+      ]);
+      const [productsData, categoriesData] = await Promise.all([
+        productsRes.json(),
+        categoriesRes.json(),
+      ]);
+      setProducts(Array.isArray(productsData) ? productsData : []);
+      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+    } catch (err) {
+      console.error('Failed to load data', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleCreate = () => {
     setSelectedProduct(null);
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      categoryId: '',
-      stock: '',
-      featured: false,
-      imageUrl: '',
-    });
+    setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', featured: false, images: [] });
     setIsModalOpen(true);
   };
 
@@ -60,7 +79,7 @@ export default function ProductsPage() {
       categoryId: product.categoryId,
       stock: String(product.stock),
       featured: product.featured,
-      imageUrl: product.imageUrl,
+      images: product.images ?? [],
     });
     setIsModalOpen(true);
   };
@@ -70,43 +89,50 @@ export default function ProductsPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const toggleFeatured = (product: Product) => {
-    setProducts(
-      products.map((p) =>
-        p.id === product.id ? { ...p, featured: !p.featured } : p
-      )
-    );
+  const toggleFeatured = async (product: Product) => {
+    try {
+      await fetch(`/api/products/${product.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ featured: !product.featured }),
+      });
+      setProducts(products.map((p) => p.id === product.id ? { ...p, featured: !p.featured } : p));
+    } catch (err) {
+      console.error('Failed to update featured status', err);
+    }
   };
 
-  const handleSubmit = () => {
-    const category = mockCategories.find((c) => c.id === formData.categoryId);
-
-    if (selectedProduct) {
-      setProducts(
-        products.map((p) =>
-          p.id === selectedProduct.id
-            ? {
-                ...p,
-                ...formData,
-                price: parseFloat(formData.price),
-                stock: parseInt(formData.stock),
-                categoryName: category?.name,
-              }
-            : p
-        )
-      );
-    } else {
-      const newProduct: Product = {
-        id: String(products.length + 1),
+  const handleSubmit = async () => {
+    setIsSaving(true);
+    try {
+      const category = categories.find((c) => c.id === formData.categoryId);
+      const payload = {
         ...formData,
         price: parseFloat(formData.price),
         stock: parseInt(formData.stock),
-        categoryName: category?.name,
-        createdAt: new Date().toISOString(),
+        categoryName: category?.name ?? '',
       };
-      setProducts([...products, newProduct]);
+
+      if (selectedProduct) {
+        await fetch(`/api/products/${selectedProduct.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      }
+      setIsModalOpen(false);
+      fetchData();
+    } catch (err) {
+      console.error('Failed to save product', err);
+    } finally {
+      setIsSaving(false);
     }
-    setIsModalOpen(false);
   };
 
   const columns = [
@@ -116,11 +142,11 @@ export default function ProductsPage() {
       render: (product: Product) => (
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden">
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
+            {product.images?.[0] ? (
+              <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-gray-300 text-xs">No img</div>
+            )}
           </div>
           <div>
             <p className="font-medium">{product.name}</p>
@@ -132,15 +158,13 @@ export default function ProductsPage() {
     {
       key: 'price',
       label: 'Price',
-      render: (product: Product) => `$${product.price.toFixed(2)}`,
+      render: (product: Product) => `₹${product.price.toFixed(2)}`,
     },
     {
       key: 'stock',
       label: 'Stock',
       render: (product: Product) => (
-        <Badge variant={product.stock < 50 ? 'destructive' : 'default'}>
-          {product.stock}
-        </Badge>
+        <Badge variant={product.stock < 50 ? 'destructive' : 'default'}>{product.stock}</Badge>
       ),
     },
     {
@@ -148,10 +172,7 @@ export default function ProductsPage() {
       label: 'Featured',
       render: (product: Product) => (
         <div className="flex items-center gap-2">
-          <Switch
-            checked={product.featured}
-            onCheckedChange={() => toggleFeatured(product)}
-          />
+          <Switch checked={product.featured} onCheckedChange={() => toggleFeatured(product)} />
           {product.featured && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
         </div>
       ),
@@ -172,19 +193,26 @@ export default function ProductsPage() {
           </Button>
         </div>
 
-        <DataTable
-          data={products}
-          columns={columns}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          searchPlaceholder="Search products..."
-        />
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          </div>
+        ) : (
+          <DataTable
+            data={products}
+            columns={columns}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            searchPlaceholder="Search products..."
+          />
+        )}
 
         <FormModal
           open={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           title={selectedProduct ? 'Edit Product' : 'Add Product'}
           onSubmit={handleSubmit}
+          isLoading={isSaving}
         >
           <div className="space-y-4">
             <div>
@@ -239,7 +267,7 @@ export default function ProductsPage() {
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCategories.map((category) => (
+                  {categories.map((category) => (
                     <SelectItem key={category.id} value={category.id}>
                       {category.name}
                     </SelectItem>
@@ -248,12 +276,10 @@ export default function ProductsPage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="imageUrl">Image URL</Label>
-              <Input
-                id="imageUrl"
-                value={formData.imageUrl}
-                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                placeholder="https://example.com/image.jpg"
+              <Label>Product Images</Label>
+              <ImageUpload
+                values={formData.images}
+                onChange={(urls) => setFormData({ ...formData, images: urls })}
               />
             </div>
             <div className="flex items-center justify-between">
@@ -270,11 +296,11 @@ export default function ProductsPage() {
         <ConfirmDialog
           open={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
-          onConfirm={() => {
-            if (selectedProduct) {
-              setProducts(products.filter((p) => p.id !== selectedProduct.id));
-            }
+          onConfirm={async () => {
+            if (!selectedProduct) return;
+            await fetch(`/api/products/${selectedProduct.id}`, { method: 'DELETE' });
             setIsDeleteDialogOpen(false);
+            fetchData();
           }}
           title="Delete Product"
           description={`Are you sure you want to delete "${selectedProduct?.name}"? This action cannot be undone.`}
