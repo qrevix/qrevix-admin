@@ -2,23 +2,48 @@
 
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AuthProvider, useAuth } from '@/lib/auth-context';
+import { useUser, useClerk } from '@clerk/nextjs';
+import { Button } from '@/components/ui/button';
+import { ShieldX } from 'lucide-react';
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isLoading && !user && pathname !== '/admin/login') {
+    if (isLoaded && !user && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [user, isLoading, pathname, router]);
+  }, [isLoaded, user, pathname, router]);
 
-  if (isLoading) {
+  if (!isLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (user && user.unsafeMetadata?.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full">
+            <ShieldX className="w-8 h-8 text-red-600" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">Access Denied</h1>
+          <p className="text-gray-500">
+            Your account does not have admin privileges. Contact an administrator if you believe this is a mistake.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => signOut({ redirectUrl: '/admin/login' })}
+          >
+            Sign Out
+          </Button>
+        </div>
       </div>
     );
   }
@@ -31,9 +56,5 @@ export default function AdminRootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <AuthProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
-    </AuthProvider>
-  );
+  return <AdminLayoutContent>{children}</AdminLayoutContent>;
 }

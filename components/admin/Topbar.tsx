@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from '@/lib/auth-context';
+import { useUser, useClerk } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, User } from 'lucide-react';
 
 interface TopbarProps {
@@ -18,7 +18,12 @@ interface TopbarProps {
 }
 
 export function Topbar({ sidebarCollapsed }: TopbarProps) {
-  const { user, logout } = useAuth();
+  const { user } = useUser();
+  const { signOut } = useClerk();
+
+  const displayName = user?.fullName || user?.firstName || 'Admin';
+  const email = user?.emailAddresses[0]?.emailAddress || '';
+  const initials = displayName.charAt(0).toUpperCase();
 
   return (
     <header
@@ -31,13 +36,14 @@ export function Topbar({ sidebarCollapsed }: TopbarProps) {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="flex items-center gap-2 hover:bg-gray-50">
             <Avatar className="w-8 h-8">
+              {user?.imageUrl && <AvatarImage src={user.imageUrl} alt={displayName} />}
               <AvatarFallback className="bg-blue-100 text-blue-600">
-                {user?.name?.charAt(0) || 'A'}
+                {initials}
               </AvatarFallback>
             </Avatar>
             <div className="text-left hidden sm:block">
-              <p className="text-sm font-medium">{user?.name}</p>
-              <p className="text-xs text-gray-500">{user?.email}</p>
+              <p className="text-sm font-medium">{displayName}</p>
+              <p className="text-xs text-gray-500">{email}</p>
             </div>
           </Button>
         </DropdownMenuTrigger>
@@ -48,7 +54,10 @@ export function Topbar({ sidebarCollapsed }: TopbarProps) {
             <User className="w-4 h-4 mr-2" />
             Profile
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600">
+          <DropdownMenuItem
+            onClick={() => signOut({ redirectUrl: '/admin/login' })}
+            className="cursor-pointer text-red-600"
+          >
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </DropdownMenuItem>
