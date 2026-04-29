@@ -288,6 +288,62 @@ export default function OrdersPage() {
                   )}
                 </div>
 
+                {(selectedOrder.shippingAddress || selectedOrder.notes) && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {selectedOrder.shippingAddress && (
+                      <div className="rounded-lg border p-4">
+                        <h3 className="font-semibold mb-2">Contact & delivery</h3>
+                        <div className="text-sm text-gray-700 space-y-1">
+                          {selectedOrder.shippingAddress.phone && (
+                            <p>
+                              <span className="text-gray-500">Phone: </span>
+                              <a
+                                href={`tel:${selectedOrder.shippingAddress.phone}`}
+                                className="font-medium text-blue-600 hover:underline"
+                              >
+                                {selectedOrder.shippingAddress.phone}
+                              </a>
+                            </p>
+                          )}
+                          {selectedOrder.shippingAddress.email && (
+                            <p>
+                              <span className="text-gray-500">Email: </span>
+                              <a
+                                href={`mailto:${selectedOrder.shippingAddress.email}`}
+                                className="font-medium text-blue-600 hover:underline"
+                              >
+                                {selectedOrder.shippingAddress.email}
+                              </a>
+                            </p>
+                          )}
+                          {selectedOrder.shippingAddress.address && (
+                            <p className="pt-1 text-gray-700">
+                              {selectedOrder.shippingAddress.address}
+                              {selectedOrder.shippingAddress.city &&
+                                `, ${selectedOrder.shippingAddress.city}`}
+                              {selectedOrder.shippingAddress.state &&
+                                `, ${selectedOrder.shippingAddress.state}`}
+                              {selectedOrder.shippingAddress.zipCode &&
+                                ` ${selectedOrder.shippingAddress.zipCode}`}
+                              {selectedOrder.shippingAddress.country &&
+                                `, ${selectedOrder.shippingAddress.country}`}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedOrder.notes && (
+                      <div className="rounded-lg border p-4">
+                        <h3 className="font-semibold mb-2">Customer notes</h3>
+                        <p className="whitespace-pre-wrap text-sm text-gray-700">
+                          {selectedOrder.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div>
                   <h3 className="font-semibold mb-3">Order Items</h3>
                   <div className="border rounded-lg overflow-hidden">

@@ -27,7 +27,10 @@ export interface Order {
   total: number;
   status: 'pending' | 'processing' | 'shipped' | 'completed' | 'cancelled';
   trackingUrl?: string;
+  notes?: string;
   items: OrderItem[];
+  shippingAddress?: ShippingAddress;
+  paymentStatus?: 'pending' | 'paid' | 'failed';
   createdAt: string;
 }
 
@@ -37,6 +40,18 @@ export interface OrderItem {
   productName: string;
   quantity: number;
   price: number;
+  image?: string;
+}
+
+export interface ShippingAddress {
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
 }
 
 export interface DashboardStats {
