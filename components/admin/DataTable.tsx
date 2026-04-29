@@ -56,7 +56,7 @@ export function DataTable<T extends { id: string }>({
     <div className="space-y-4">
       {searchable && (
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input
             placeholder={searchPlaceholder}
             value={searchTerm}
@@ -72,7 +72,7 @@ export function DataTable<T extends { id: string }>({
       <div className="border rounded-lg overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-50">
+            <TableRow className="bg-secondary/40">
               {columns.map((column) => (
                 <TableHead key={column.key} className="font-semibold">
                   {column.label}
@@ -88,14 +88,14 @@ export function DataTable<T extends { id: string }>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length + (onEdit || onDelete ? 1 : 0)}
-                  className="text-center py-8 text-gray-500"
+                  className="text-center py-8 text-muted-foreground"
                 >
                   No data found
                 </TableCell>
               </TableRow>
             ) : (
               paginatedData.map((item) => (
-                <TableRow key={item.id} className="hover:bg-gray-50 transition-colors">
+                <TableRow key={item.id} className="hover:bg-secondary/40 transition-colors">
                   {columns.map((column) => (
                     <TableCell key={column.key}>
                       {column.render
@@ -111,7 +111,7 @@ export function DataTable<T extends { id: string }>({
                             variant="outline"
                             size="sm"
                             onClick={() => onEdit(item)}
-                            className="hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            className="hover:bg-primary/10 hover:text-primary transition-colors"
                           >
                             Edit
                           </Button>
@@ -138,7 +138,7 @@ export function DataTable<T extends { id: string }>({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredData.length)} of{' '}
             {filteredData.length} results
           </p>

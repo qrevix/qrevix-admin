@@ -64,12 +64,12 @@ export default function OrdersPage() {
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       completed: 'bg-green-100 text-green-700 border-green-200',
-      processing: 'bg-blue-100 text-blue-700 border-blue-200',
+      processing: 'bg-primary/15 text-primary border-primary/30',
       shipped: 'bg-purple-100 text-purple-700 border-purple-200',
       pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
       cancelled: 'bg-red-100 text-red-700 border-red-200',
     };
-    return colors[status] || 'bg-gray-100 text-gray-700';
+    return colors[status] || 'bg-secondary/60 text-foreground';
   };
 
   const handleViewDetails = (order: Order) => {
@@ -137,7 +137,7 @@ export default function OrdersPage() {
       render: (order: Order) => (
         <div>
           <p className="font-medium">{order.customerName}</p>
-          <p className="text-sm text-gray-500">{order.customerEmail}</p>
+          <p className="text-sm text-muted-foreground">{order.customerEmail}</p>
         </div>
       ),
     },
@@ -192,13 +192,13 @@ export default function OrdersPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Orders</h1>
-          <p className="text-gray-600 mt-1">Manage and track customer orders</p>
+          <h1 className="text-3xl font-bold text-foreground">Orders</h1>
+          <p className="text-muted-foreground mt-1">Manage and track customer orders</p>
         </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : (
           <DataTable data={orders} columns={columns} searchPlaceholder="Search orders..." />
@@ -214,7 +214,7 @@ export default function OrdersPage() {
               <DialogTitle>Enter Tracking URL</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 A tracking URL is required to mark this order as shipped. Paste the courier
                 tracking link below.
               </p>
@@ -254,32 +254,32 @@ export default function OrdersPage() {
             </DialogHeader>
             {selectedOrder && (
               <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className="grid grid-cols-2 gap-4 p-4 bg-secondary/40 rounded-lg">
                   <div>
-                    <p className="text-sm text-gray-600">Order Number</p>
+                    <p className="text-sm text-muted-foreground">Order Number</p>
                     <p className="font-semibold">{selectedOrder.orderNumber}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Status</p>
+                    <p className="text-sm text-muted-foreground">Status</p>
                     <Badge className={getStatusColor(selectedOrder.status)}>{selectedOrder.status}</Badge>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Customer</p>
+                    <p className="text-sm text-muted-foreground">Customer</p>
                     <p className="font-semibold">{selectedOrder.customerName}</p>
-                    <p className="text-sm text-gray-500">{selectedOrder.customerEmail}</p>
+                    <p className="text-sm text-muted-foreground">{selectedOrder.customerEmail}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Order Date</p>
+                    <p className="text-sm text-muted-foreground">Order Date</p>
                     <p className="font-semibold">{new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
                   </div>
                   {selectedOrder.trackingUrl && (
                     <div className="col-span-2">
-                      <p className="text-sm text-gray-600 mb-1">Tracking</p>
+                      <p className="text-sm text-muted-foreground mb-1">Tracking</p>
                       <a
                         href={selectedOrder.trackingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline break-all"
+                        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline break-all"
                       >
                         <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
                         {selectedOrder.trackingUrl}
@@ -293,13 +293,13 @@ export default function OrdersPage() {
                     {selectedOrder.shippingAddress && (
                       <div className="rounded-lg border p-4">
                         <h3 className="font-semibold mb-2">Contact & delivery</h3>
-                        <div className="text-sm text-gray-700 space-y-1">
+                        <div className="text-sm text-foreground space-y-1">
                           {selectedOrder.shippingAddress.phone && (
                             <p>
-                              <span className="text-gray-500">Phone: </span>
+                              <span className="text-muted-foreground">Phone: </span>
                               <a
                                 href={`tel:${selectedOrder.shippingAddress.phone}`}
-                                className="font-medium text-blue-600 hover:underline"
+                                className="font-medium text-primary hover:underline"
                               >
                                 {selectedOrder.shippingAddress.phone}
                               </a>
@@ -307,17 +307,17 @@ export default function OrdersPage() {
                           )}
                           {selectedOrder.shippingAddress.email && (
                             <p>
-                              <span className="text-gray-500">Email: </span>
+                              <span className="text-muted-foreground">Email: </span>
                               <a
                                 href={`mailto:${selectedOrder.shippingAddress.email}`}
-                                className="font-medium text-blue-600 hover:underline"
+                                className="font-medium text-primary hover:underline"
                               >
                                 {selectedOrder.shippingAddress.email}
                               </a>
                             </p>
                           )}
                           {selectedOrder.shippingAddress.address && (
-                            <p className="pt-1 text-gray-700">
+                            <p className="pt-1 text-foreground">
                               {selectedOrder.shippingAddress.address}
                               {selectedOrder.shippingAddress.city &&
                                 `, ${selectedOrder.shippingAddress.city}`}
@@ -336,7 +336,7 @@ export default function OrdersPage() {
                     {selectedOrder.notes && (
                       <div className="rounded-lg border p-4">
                         <h3 className="font-semibold mb-2">Customer notes</h3>
-                        <p className="whitespace-pre-wrap text-sm text-gray-700">
+                        <p className="whitespace-pre-wrap text-sm text-foreground">
                           {selectedOrder.notes}
                         </p>
                       </div>

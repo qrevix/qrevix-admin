@@ -20,21 +20,21 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+      <div className="min-h-screen flex items-center justify-center bg-secondary/40">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
       </div>
     );
   }
 
   if (user && user.unsafeMetadata?.role !== 'admin') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-secondary/40 p-4">
         <div className="text-center space-y-4 max-w-sm">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full">
             <ShieldX className="w-8 h-8 text-red-600" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Access Denied</h1>
-          <p className="text-gray-500">
+          <h1 className="text-2xl font-bold text-foreground">Access Denied</h1>
+          <p className="text-muted-foreground">
             Your account does not have admin privileges. Contact an administrator if you believe this is a mistake.
           </p>
           <Button

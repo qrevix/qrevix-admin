@@ -107,11 +107,11 @@ export default function DashboardPage() {
   const getStatusColor = (status: string) => {
     const colors = {
       completed: 'bg-green-100 text-green-700',
-      processing: 'bg-blue-100 text-blue-700',
+      processing: 'bg-primary/15 text-primary',
       pending: 'bg-yellow-100 text-yellow-700',
       cancelled: 'bg-red-100 text-red-700',
     };
-    return colors[status as keyof typeof colors] || 'bg-gray-100 text-gray-700';
+    return colors[status as keyof typeof colors] || 'bg-secondary/60 text-foreground';
   };
 
   return (
@@ -119,8 +119,8 @@ export default function DashboardPage() {
       <div className="space-y-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-gray-600 mt-1">
+            <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
+            <p className="text-muted-foreground mt-1">
               Overview of your store. Use the seed button to populate sample
               produce on a fresh setup.
             </p>
@@ -152,7 +152,7 @@ export default function DashboardPage() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
           </div>
         ) : (
           <>
@@ -162,31 +162,31 @@ export default function DashboardPage() {
                 value={`₹${(stats.totalRevenue ?? 0).toFixed(2)}`}
                 icon={DollarSign}
                 trend={{ value: 12.5, isPositive: true }}
-                iconColor="text-green-600"
-                iconBgColor="bg-green-50"
+                iconColor="text-primary"
+                iconBgColor="bg-primary/10"
               />
               <StatsCard
                 title="Total Orders"
                 value={stats.totalOrders}
                 icon={ShoppingCart}
                 trend={{ value: 8.2, isPositive: true }}
-                iconColor="text-blue-600"
-                iconBgColor="bg-blue-50"
+                iconColor="text-primary"
+                iconBgColor="bg-primary/10"
               />
               <StatsCard
                 title="Pending Orders"
                 value={stats.pendingOrders}
                 icon={Clock}
-                iconColor="text-orange-600"
-                iconBgColor="bg-orange-50"
+                iconColor="text-amber-600"
+                iconBgColor="bg-amber-50"
               />
               <StatsCard
                 title="Total Products"
                 value={stats.totalProducts}
                 icon={Package}
                 trend={{ value: 4.1, isPositive: true }}
-                iconColor="text-purple-600"
-                iconBgColor="bg-purple-50"
+                iconColor="text-primary"
+                iconBgColor="bg-primary/10"
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function DashboardPage() {
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-4">Recent Orders</h2>
                 {recentOrders.length === 0 ? (
-                  <p className="text-gray-500 text-sm py-4 text-center">No orders yet</p>
+                  <p className="text-muted-foreground text-sm py-4 text-center">No orders yet</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
                       </TableHeader>
                       <TableBody>
                         {recentOrders.map((order) => (
-                          <TableRow key={order.id} className="hover:bg-gray-50">
+                          <TableRow key={order.id} className="hover:bg-secondary/40">
                             <TableCell className="font-medium">{order.orderNumber}</TableCell>
                             <TableCell>{order.customerName}</TableCell>
                             <TableCell>
@@ -226,23 +226,23 @@ export default function DashboardPage() {
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-4">Low Stock Alert</h2>
                 {lowStockProducts.length === 0 ? (
-                  <p className="text-gray-500 text-sm py-4 text-center">All products are well stocked</p>
+                  <p className="text-muted-foreground text-sm py-4 text-center">All products are well stocked</p>
                 ) : (
                   <div className="space-y-3">
                     {lowStockProducts.map((product) => (
-                      <div key={product.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                      <div key={product.id} className="flex items-center justify-between p-3 bg-secondary/40 rounded-lg hover:bg-secondary/60 transition-colors">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-gray-200 rounded-lg overflow-hidden">
+                          <div className="w-12 h-12 bg-secondary/60 rounded-lg overflow-hidden">
                             <img src={product.images?.[0] ?? ''} alt={product.name} className="w-full h-full object-cover" />
                           </div>
                           <div>
-                            <p className="font-medium text-gray-900">{product.name}</p>
-                            <p className="text-sm text-gray-500">{product.categoryName}</p>
+                            <p className="font-medium text-foreground">{product.name}</p>
+                            <p className="text-sm text-muted-foreground">{product.categoryName}</p>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-medium text-orange-600">{product.stock} left</p>
-                          <p className="text-xs text-gray-500">Low stock</p>
+                          <p className="text-xs text-muted-foreground">Low stock</p>
                         </div>
                       </div>
                     ))}
@@ -258,17 +258,17 @@ export default function DashboardPage() {
                 <Badge variant="secondary">{featuredProducts.length}</Badge>
               </div>
               {featuredProducts.length === 0 ? (
-                <p className="text-gray-500 text-sm py-4 text-center">No featured products yet. Mark products as featured from the Products page.</p>
+                <p className="text-muted-foreground text-sm py-4 text-center">No featured products yet. Mark products as featured from the Products page.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {featuredProducts.map((product) => (
-                    <div key={product.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                      <div className="w-14 h-14 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                    <div key={product.id} className="flex items-center gap-3 p-3 bg-secondary/40 rounded-lg hover:bg-secondary/60 transition-colors">
+                      <div className="w-14 h-14 bg-secondary/60 rounded-lg overflow-hidden flex-shrink-0">
                         <img src={product.images?.[0] ?? ''} alt={product.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{product.name}</p>
-                        <p className="text-sm text-gray-500">{product.categoryName}</p>
+                        <p className="font-medium text-foreground truncate">{product.name}</p>
+                        <p className="text-sm text-muted-foreground">{product.categoryName}</p>
                         <p className="text-sm font-semibold text-green-600">₹{(product.price ?? 0).toFixed(2)}</p>
                       </div>
                     </div>
@@ -279,8 +279,8 @@ export default function DashboardPage() {
 
             <Card className="p-6">
               <h2 className="text-xl font-semibold mb-4">Sales Overview</h2>
-              <div className="h-64 flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg">
-                <p className="text-gray-500">Chart visualization placeholder</p>
+              <div className="h-64 flex items-center justify-center bg-secondary/40 rounded-lg">
+                <p className="text-muted-foreground">Chart visualization placeholder</p>
               </div>
             </Card>
           </>

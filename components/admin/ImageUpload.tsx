@@ -53,11 +53,11 @@ export function ImageUpload({ values, onChange }: ImageUploadProps) {
       {values.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {values.map((url, i) => (
-            <div key={i} className="relative group aspect-square rounded-lg overflow-hidden border border-gray-200">
+            <div key={i} className="relative group aspect-square rounded-lg overflow-hidden border border-border">
               <img src={url} alt={`Product ${i + 1}`} className="w-full h-full object-cover" />
               {/* Primary badge */}
               {i === 0 && (
-                <span className="absolute top-1 left-1 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded font-medium">
+                <span className="absolute top-1 left-1 text-[10px] bg-primary text-white px-1.5 py-0.5 rounded font-medium">
                   Main
                 </span>
               )}
@@ -90,20 +90,20 @@ export function ImageUpload({ values, onChange }: ImageUploadProps) {
           if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
         }}
         className={`w-full h-28 border-2 border-dashed rounded-lg flex flex-col items-center justify-center gap-1.5 transition-colors
-          ${isUploading ? 'border-blue-300 bg-blue-50 cursor-wait' : 'border-gray-200 cursor-pointer hover:border-blue-400 hover:bg-blue-50'}`}
+          ${isUploading ? 'border-primary/40 bg-primary/10 cursor-wait' : 'border-border cursor-pointer hover:border-primary/60 hover:bg-primary/10'}`}
       >
         {isUploading ? (
           <>
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
-            <p className="text-sm text-blue-600 font-medium">Uploading...</p>
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+            <p className="text-sm text-primary font-medium">Uploading...</p>
           </>
         ) : (
           <>
-            <Upload className="w-5 h-5 text-gray-400" />
-            <p className="text-sm text-gray-600 font-medium">
+            <Upload className="w-5 h-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground font-medium">
               {values.length > 0 ? 'Add more images' : 'Click or drag images here'}
             </p>
-            <p className="text-xs text-gray-400">PNG, JPG, WEBP — max 5MB each · multiple allowed</p>
+            <p className="text-xs text-muted-foreground">PNG, JPG, WEBP — max 5MB each · multiple allowed</p>
           </>
         )}
       </div>

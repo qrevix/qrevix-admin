@@ -1,13 +1,23 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { DM_Sans, Outfit } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 
-const inter = Inter({ subsets: ['latin'] });
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  variable: '--font-outfit',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: 'Hudibrand Admin',
-  description: 'Admin panel for Hudibrand store',
+  title: 'Qrevix Fresh — Admin',
+  description: 'Admin panel for the Qrevix Fresh storefront',
 };
 
 export default function RootLayout({
@@ -16,9 +26,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className={inter.className}>{children}</body>
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: '#16A34A',
+          colorText: '#1A2E1A',
+          colorBackground: '#FAFDF7',
+          borderRadius: '0.75rem',
+          fontFamily: 'var(--font-dm-sans), system-ui, sans-serif',
+        },
+      }}
+    >
+      <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
+        <body className="font-sans antialiased">{children}</body>
       </html>
     </ClerkProvider>
   );

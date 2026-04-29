@@ -141,16 +141,16 @@ export default function ProductsPage() {
       label: 'Product',
       render: (product: Product) => (
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden">
+          <div className="w-12 h-12 bg-secondary/60 rounded-lg overflow-hidden">
             {product.images?.[0] ? (
               <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-300 text-xs">No img</div>
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground/60 text-xs">No img</div>
             )}
           </div>
           <div>
             <p className="font-medium">{product.name}</p>
-            <p className="text-sm text-gray-500">{product.categoryName}</p>
+            <p className="text-sm text-muted-foreground">{product.categoryName}</p>
           </div>
         </div>
       ),
@@ -184,8 +184,8 @@ export default function ProductsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Products</h1>
-            <p className="text-gray-600 mt-1">Manage your product inventory</p>
+            <h1 className="text-3xl font-bold text-foreground">Products</h1>
+            <p className="text-muted-foreground mt-1">Manage your product inventory</p>
           </div>
           <Button onClick={handleCreate} className="gap-2">
             <Plus className="w-4 h-4" />
@@ -195,7 +195,7 @@ export default function ProductsPage() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : (
           <DataTable

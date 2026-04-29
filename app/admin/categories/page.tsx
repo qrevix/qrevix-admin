@@ -122,8 +122,8 @@ export default function CategoriesPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Categories</h1>
-            <p className="text-gray-600 mt-1">Manage product categories</p>
+            <h1 className="text-3xl font-bold text-foreground">Categories</h1>
+            <p className="text-muted-foreground mt-1">Manage product categories</p>
           </div>
           <Button onClick={handleCreate} className="gap-2">
             <Plus className="w-4 h-4" />
@@ -133,7 +133,7 @@ export default function CategoriesPage() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : (
           <DataTable
@@ -189,7 +189,7 @@ export default function CategoriesPage() {
                 onChange={(e) => handleInputChange('imageUrl', e.target.value)}
                 placeholder="https://images.pexels.com/..."
               />
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Used as the category tile on the storefront.
               </p>
             </div>
