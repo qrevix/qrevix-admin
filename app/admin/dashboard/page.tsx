@@ -4,8 +4,24 @@ import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { Card } from '@/components/ui/card';
-import { DollarSign, Package, ShoppingCart, Clock, Star } from 'lucide-react';
+import {
+  DollarSign,
+  Package,
+  ShoppingCart,
+  Clock,
+  Star,
+  Sparkles,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Table,
   TableBody,
@@ -22,6 +38,36 @@ export default function DashboardPage() {
   const [lowStockProducts, setLowStockProducts] = useState<Product[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [seedOpen, setSeedOpen] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<
+    { kind: 'success' | 'error'; text: string } | null
+  >(null);
+
+  const handleSeed = async () => {
+    setIsSeeding(true);
+    setSeedMessage(null);
+    try {
+      const res = await fetch('/api/seed', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Seed failed');
+      }
+      setSeedMessage({
+        kind: 'success',
+        text: `Seeded ${data.categories} categories and ${data.products} products.`,
+      });
+      setSeedOpen(false);
+      fetchDashboardData();
+    } catch (err: any) {
+      setSeedMessage({
+        kind: 'error',
+        text: err.message || 'Seed failed',
+      });
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   useEffect(() => {
     fetchDashboardData();
@@ -71,6 +117,38 @@ export default function DashboardPage() {
   return (
     <AdminLayout>
       <div className="space-y-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+            <p className="text-gray-600 mt-1">
+              Overview of your store. Use the seed button to populate sample
+              produce on a fresh setup.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSeedMessage(null);
+              setSeedOpen(true);
+            }}
+            className="gap-2"
+          >
+            <Sparkles className="w-4 h-4" />
+            Seed sample data
+          </Button>
+        </div>
+
+        {seedMessage && (
+          <div
+            className={`rounded-lg border px-4 py-3 text-sm ${
+              seedMessage.kind === 'success'
+                ? 'border-green-200 bg-green-50 text-green-700'
+                : 'border-red-200 bg-red-50 text-red-700'
+            }`}
+          >
+            {seedMessage.text}
+          </div>
+        )}
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
@@ -207,6 +285,31 @@ export default function DashboardPage() {
             </Card>
           </>
         )}
+
+        <Dialog open={seedOpen} onOpenChange={setSeedOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Seed sample produce data?</DialogTitle>
+              <DialogDescription>
+                Upserts 4 categories (Fruits, Vegetables, Leafy Greens, Herbs)
+                and 6 sample products. This is idempotent — running it again
+                only updates existing entries, no duplicates.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setSeedOpen(false)}
+                disabled={isSeeding}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleSeed} disabled={isSeeding}>
+                {isSeeding ? 'Seeding…' : 'Yes, seed data'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminLayout>
   );

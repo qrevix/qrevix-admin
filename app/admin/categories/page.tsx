@@ -19,7 +19,7 @@ export default function CategoriesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [formData, setFormData] = useState({ name: '', slug: '', description: '' });
+  const [formData, setFormData] = useState({ name: '', slug: '', description: '', imageUrl: '' });
 
   useEffect(() => {
     fetchCategories();
@@ -40,13 +40,18 @@ export default function CategoriesPage() {
 
   const handleCreate = () => {
     setSelectedCategory(null);
-    setFormData({ name: '', slug: '', description: '' });
+    setFormData({ name: '', slug: '', description: '', imageUrl: '' });
     setIsModalOpen(true);
   };
 
   const handleEdit = (category: Category) => {
     setSelectedCategory(category);
-    setFormData({ name: category.name, slug: category.slug, description: category.description });
+    setFormData({
+      name: category.name,
+      slug: category.slug,
+      description: category.description,
+      imageUrl: category.imageUrl || '',
+    });
     setIsModalOpen(true);
   };
 
@@ -175,6 +180,18 @@ export default function CategoriesPage() {
                 placeholder="Category description"
                 rows={3}
               />
+            </div>
+            <div>
+              <Label htmlFor="imageUrl">Image URL</Label>
+              <Input
+                id="imageUrl"
+                value={formData.imageUrl}
+                onChange={(e) => handleInputChange('imageUrl', e.target.value)}
+                placeholder="https://images.pexels.com/..."
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Used as the category tile on the storefront.
+              </p>
             </div>
           </div>
         </FormModal>
