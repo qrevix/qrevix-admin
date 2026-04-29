@@ -22,14 +22,14 @@ export function FormModal({
 }: FormModalProps) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6">
           <DialogTitle className="text-xl font-semibold">{title}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-4">
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {children}
         </div>
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 border-t px-6 py-4">
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
             Cancel
           </Button>

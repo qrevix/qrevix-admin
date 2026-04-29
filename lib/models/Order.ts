@@ -6,6 +6,7 @@ const OrderItemSchema = new mongoose.Schema(
     productName: { type: String, default: '' },
     quantity: { type: Number, default: 1 },
     price: { type: Number, default: 0 },
+    image: { type: String, default: '' },
   },
   {
     toJSON: {
@@ -31,7 +32,23 @@ const OrderSchema = new mongoose.Schema(
       default: 'pending',
     },
     trackingUrl: { type: String, default: '' },
+    notes: { type: String, default: '' },
     items: [OrderItemSchema],
+    shippingAddress: {
+      name: { type: String, default: '' },
+      email: { type: String, default: '' },
+      phone: { type: String, default: '' },
+      address: { type: String, default: '' },
+      city: { type: String, default: '' },
+      state: { type: String, default: '' },
+      zipCode: { type: String, default: '' },
+      country: { type: String, default: 'India' },
+    },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed'],
+      default: 'pending',
+    },
   },
   {
     timestamps: true,
