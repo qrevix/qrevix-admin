@@ -22,6 +22,9 @@ import { ImageUpload } from '@/components/admin/ImageUpload';
 import { Plus, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
+const UNIT_PRESETS = ['piece', 'dozen', 'pack', 'box', 'set', 'pair', 'kg', 'gram', 'liter', 'ml', 'meter'];
+const CUSTOM_UNIT = '__custom__';
+
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -36,9 +39,12 @@ export default function ProductsPage() {
     price: '',
     categoryId: '',
     stock: '',
+    unit: 'piece',
+    moq: '1',
     featured: false,
     images: [] as string[],
   });
+  const [unitSelect, setUnitSelect] = useState<string>('piece');
 
   useEffect(() => {
     fetchData();
@@ -66,21 +72,26 @@ export default function ProductsPage() {
 
   const handleCreate = () => {
     setSelectedProduct(null);
-    setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', featured: false, images: [] });
+    setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', unit: 'piece', moq: '1', featured: false, images: [] });
+    setUnitSelect('piece');
     setIsModalOpen(true);
   };
 
   const handleEdit = (product: Product) => {
     setSelectedProduct(product);
+    const productUnit = product.unit || 'piece';
     setFormData({
       name: product.name,
       description: product.description,
       price: String(product.price),
       categoryId: product.categoryId,
       stock: String(product.stock),
+      unit: productUnit,
+      moq: String(product.moq ?? 1),
       featured: product.featured,
       images: product.images ?? [],
     });
+    setUnitSelect(UNIT_PRESETS.includes(productUnit) ? productUnit : CUSTOM_UNIT);
     setIsModalOpen(true);
   };
 
@@ -106,10 +117,13 @@ export default function ProductsPage() {
     setIsSaving(true);
     try {
       const category = categories.find((c) => c.id === formData.categoryId);
+      const moqParsed = parseInt(formData.moq);
       const payload = {
         ...formData,
         price: parseFloat(formData.price),
         stock: parseInt(formData.stock),
+        unit: (formData.unit || 'piece').trim() || 'piece',
+        moq: Number.isFinite(moqParsed) && moqParsed >= 1 ? moqParsed : 1,
         categoryName: category?.name ?? '',
       };
 
@@ -236,7 +250,55 @@ export default function ProductsPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="price">Price</Label>
+                <Label htmlFor="unit">Unit</Label>
+                <Select
+                  value={unitSelect}
+                  onValueChange={(value) => {
+                    setUnitSelect(value);
+                    if (value === CUSTOM_UNIT) {
+                      setFormData({ ...formData, unit: '' });
+                    } else {
+                      setFormData({ ...formData, unit: value });
+                    }
+                  }}
+                >
+                  <SelectTrigger id="unit">
+                    <SelectValue placeholder="Select unit" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {UNIT_PRESETS.map((u) => (
+                      <SelectItem key={u} value={u}>
+                        {u}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={CUSTOM_UNIT}>Custom…</SelectItem>
+                  </SelectContent>
+                </Select>
+                {unitSelect === CUSTOM_UNIT && (
+                  <Input
+                    className="mt-2"
+                    value={formData.unit}
+                    onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                    placeholder="e.g. crate"
+                  />
+                )}
+              </div>
+              <div>
+                <Label htmlFor="moq">MOQ (Min. order qty)</Label>
+                <Input
+                  id="moq"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={formData.moq}
+                  onChange={(e) => setFormData({ ...formData, moq: e.target.value })}
+                  placeholder="1"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="price">Price per {formData.unit || 'unit'}</Label>
                 <Input
                   id="price"
                   type="number"
@@ -247,7 +309,7 @@ export default function ProductsPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="stock">Stock</Label>
+                <Label htmlFor="stock">Stock ({formData.unit || 'units'})</Label>
                 <Input
                   id="stock"
                   type="number"

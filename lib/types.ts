@@ -15,6 +15,8 @@ export interface Product {
   categoryId: string;
   categoryName?: string;
   stock: number;
+  unit: string;
+  moq: number;
   featured: boolean;
   images: string[];
   createdAt: string;
@@ -41,6 +43,7 @@ export interface OrderItem {
   productName: string;
   quantity: number;
   price: number;
+  unit?: string;
   image?: string;
 }
 
