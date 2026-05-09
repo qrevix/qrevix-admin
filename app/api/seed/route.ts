@@ -152,6 +152,9 @@ export async function POST() {
       });
     }
 
+    const slugify = (name: string) =>
+      name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
     // Upsert products, keyed by name
     let productCount = 0;
     for (const p of PRODUCTS) {
@@ -169,6 +172,7 @@ export async function POST() {
             images: p.images,
             categoryId: cat.id,
             categoryName: cat.name,
+            slug: slugify(p.name),
           },
           $setOnInsert: { name: p.name },
         },
@@ -177,9 +181,21 @@ export async function POST() {
       productCount += 1;
     }
 
+    // Backfill slug on any existing docs missing it
+    const missingSlug = await Product.find({
+      $or: [{ slug: { $exists: false } }, { slug: null }, { slug: '' }],
+    }).lean();
+    let backfilled = 0;
+    for (const doc of missingSlug as any[]) {
+      if (!doc.name) continue;
+      await Product.updateOne({ _id: doc._id }, { $set: { slug: slugify(doc.name) } });
+      backfilled += 1;
+    }
+
     return NextResponse.json({
       categories: slugToCategory.size,
       products: productCount,
+      backfilled,
     });
   } catch (err: any) {
     console.error('[POST /api/seed]', err);

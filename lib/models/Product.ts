@@ -1,8 +1,16 @@
 import mongoose from 'mongoose';
 
+function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 const ProductSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
+    slug: { type: String, unique: true, index: true },
     description: { type: String, default: '' },
     price: { type: Number, required: true },
     categoryId: { type: String, default: '' },
@@ -24,6 +32,13 @@ const ProductSchema = new mongoose.Schema(
     },
   }
 );
+
+ProductSchema.pre('validate', function (this: any, next: any) {
+  if (this.name && (!this.slug || this.isModified('name'))) {
+    this.slug = slugify(this.name);
+  }
+  next();
+});
 
 export const Product =
   mongoose.models.Product || mongoose.model('Product', ProductSchema);
