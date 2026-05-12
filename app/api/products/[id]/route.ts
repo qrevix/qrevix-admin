@@ -11,8 +11,12 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
     return NextResponse.json(product.toJSON());
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to update product' }, { status: 500 });
+  } catch (error: any) {
+    console.error('PUT /api/products/[id] error:', error);
+    return NextResponse.json(
+      { error: 'Failed to update product', message: error?.message, details: error?.errors },
+      { status: 500 }
+    );
   }
 }
 

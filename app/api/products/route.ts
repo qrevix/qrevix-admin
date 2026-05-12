@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
     const products = await Product.find(filter).sort({ createdAt: -1 });
     return NextResponse.json(products.map((p) => p.toJSON()));
   } catch (error) {
+    console.error('GET /api/products error:', error);
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
 }
@@ -22,7 +23,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const product = await Product.create(body);
     return NextResponse.json(product.toJSON(), { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 });
+  } catch (error: any) {
+    console.error('POST /api/products error:', error);
+    return NextResponse.json(
+      { error: 'Failed to create product', message: error?.message, details: error?.errors },
+      { status: 500 }
+    );
   }
 }
