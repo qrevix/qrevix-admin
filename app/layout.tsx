@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { DM_Sans, Outfit } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
+import { Toaster } from '@/components/ui/sonner';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -16,8 +17,8 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Qrevix Fresh — Admin',
-  description: 'Admin panel for the Qrevix Fresh storefront',
+  title: 'Qrevix — Admin',
+  description: 'Admin panel for the Qrevix B2B marketplace',
 };
 
 export default function RootLayout({
@@ -38,7 +39,10 @@ export default function RootLayout({
       }}
     >
       <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
-        <body className="font-sans antialiased">{children}</body>
+        <body className="font-sans antialiased">
+          {children}
+          <Toaster />
+        </body>
       </html>
     </ClerkProvider>
   );
