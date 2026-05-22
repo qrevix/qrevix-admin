@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ImageUpload } from '@/components/admin/ImageUpload';
 import { Category } from '@/lib/types';
 import { Plus } from 'lucide-react';
 
@@ -182,12 +183,15 @@ export default function CategoriesPage() {
               />
             </div>
             <div>
-              <Label htmlFor="imageUrl">Image URL</Label>
-              <Input
-                id="imageUrl"
-                value={formData.imageUrl}
-                onChange={(e) => handleInputChange('imageUrl', e.target.value)}
-                placeholder="https://images.pexels.com/..."
+              <Label>Category image</Label>
+              <ImageUpload
+                values={formData.imageUrl ? [formData.imageUrl] : []}
+                onChange={(urls) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    imageUrl: urls[urls.length - 1] || '',
+                  }))
+                }
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Used as the category tile on the storefront.
