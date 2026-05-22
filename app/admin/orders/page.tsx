@@ -21,8 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import { Order } from '@/lib/types';
-import { Eye, ExternalLink } from 'lucide-react';
+import { Eye, ExternalLink, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -43,6 +44,10 @@ export default function OrdersPage() {
   const [trackingUrl, setTrackingUrl] = useState('');
   const [isShipping, setIsShipping] = useState(false);
   const [trackingError, setTrackingError] = useState('');
+
+  // Delete state
+  const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -129,8 +134,43 @@ export default function OrdersPage() {
     }
   };
 
+  const handleDelete = (order: Order) => {
+    setDeleteTarget(order);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await fetch(`/api/orders/${deleteTarget.id}`, { method: 'DELETE' });
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === deleteTarget.id
+            ? { ...o, deletedAt: new Date().toISOString() } as any
+            : o
+        )
+      );
+      setIsDeleteDialogOpen(false);
+    } catch (err) {
+      console.error('Failed to delete order', err);
+    }
+  };
+
   const columns = [
-    { key: 'orderNumber', label: 'Order #' },
+    {
+      key: 'orderNumber',
+      label: 'Order #',
+      render: (order: any) => (
+        <div className="flex items-center gap-2">
+          <span>{order.orderNumber}</span>
+          {order.deletedAt && (
+            <Badge variant="outline" className="bg-red-50 text-red-600 border-red-200 text-[10px]">
+              Deleted
+            </Badge>
+          )}
+        </div>
+      ),
+    },
     {
       key: 'customer',
       label: 'Customer',
@@ -179,11 +219,23 @@ export default function OrdersPage() {
     {
       key: 'actions',
       label: '',
-      render: (order: Order) => (
-        <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="gap-2">
-          <Eye className="w-4 h-4" />
-          View
-        </Button>
+      render: (order: any) => (
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="gap-2">
+            <Eye className="w-4 h-4" />
+            View
+          </Button>
+          {!order.deletedAt && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleDelete(order)}
+              className="gap-1 text-muted-foreground hover:text-red-600 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       ),
     },
   ];
@@ -381,6 +433,13 @@ export default function OrdersPage() {
             )}
           </DialogContent>
         </Dialog>
+        <ConfirmDialog
+          open={isDeleteDialogOpen}
+          onClose={() => setIsDeleteDialogOpen(false)}
+          onConfirm={confirmDelete}
+          title="Delete Order"
+          description={`Are you sure you want to delete order "${deleteTarget?.orderNumber}"? The order will be hidden from the dashboard but still visible in this list.`}
+        />
       </div>
     </AdminLayout>
   );

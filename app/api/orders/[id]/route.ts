@@ -27,7 +27,11 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 export async function DELETE(_: NextRequest, { params }: { params: { id: string } }) {
   try {
     await connectToDatabase();
-    const order = await Order.findByIdAndDelete(params.id);
+    const order = await Order.findByIdAndUpdate(
+      params.id,
+      { deletedAt: new Date() },
+      { new: true }
+    );
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }

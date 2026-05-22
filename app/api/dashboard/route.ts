@@ -7,12 +7,13 @@ export async function GET() {
   try {
     await connectToDatabase();
 
+    const notDeleted = { deletedAt: null };
     const [totalOrders, pendingOrders, totalProducts, revenueResult] = await Promise.all([
-      Order.countDocuments(),
-      Order.countDocuments({ status: 'pending' }),
+      Order.countDocuments(notDeleted),
+      Order.countDocuments({ ...notDeleted, status: 'pending' }),
       Product.countDocuments(),
       Order.aggregate([
-        { $match: { status: { $in: ['completed', 'processing'] } } },
+        { $match: { deletedAt: null, status: { $in: ['completed', 'processing'] } } },
         { $group: { _id: null, total: { $sum: '$total' } } },
       ]),
     ]);

@@ -69,6 +69,7 @@ const OrderSchema = new mongoose.Schema(
       enum: ['pending', 'paid', 'failed'],
       default: 'pending',
     },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,
