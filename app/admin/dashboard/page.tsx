@@ -93,7 +93,8 @@ export default function DashboardPage() {
         totalRevenue: statsData.totalRevenue ?? 0,
         totalProducts: statsData.totalProducts ?? 0,
       });
-      setRecentOrders(Array.isArray(ordersData) ? ordersData.slice(0, 5) : []);
+      const allOrders: any[] = Array.isArray(ordersData) ? ordersData : [];
+      setRecentOrders(allOrders.filter((o) => !o.deletedAt).slice(0, 5));
       const products: Product[] = Array.isArray(productsData) ? productsData : [];
       setLowStockProducts(products.filter((p) => p.stock < 50));
       setFeaturedProducts(products.filter((p) => p.featured));
