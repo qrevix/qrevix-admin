@@ -38,7 +38,7 @@ export function Topbar({ sidebarCollapsed }: TopbarProps) {
         asChild
         className="hidden gap-2 text-sm text-muted-foreground hover:text-primary sm:flex"
       >
-        <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer">
+        <a href={process.env.NEXT_PUBLIC_STOREFRONT_URL || "https://qrevix.com"} target="_blank" rel="noopener noreferrer">
           <ExternalLink className="h-4 w-4" />
           View storefront
         </a>

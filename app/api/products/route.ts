@@ -8,7 +8,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const featured = searchParams.get('featured');
 
-    const filter = featured === 'true' ? { featured: true } : {};
+    const filter: Record<string, unknown> = { deletedAt: null };
+    if (featured === 'true') filter.featured = true;
     const products = await Product.find(filter).sort({ createdAt: -1 });
     return NextResponse.json(products.map((p) => p.toJSON()));
   } catch (error) {

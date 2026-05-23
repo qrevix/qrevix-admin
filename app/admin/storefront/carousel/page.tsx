@@ -40,6 +40,12 @@ const EMPTY: FormState = {
   endsAt: '',
 };
 
+function utcToLocal(iso: string): string {
+  const d = new Date(iso);
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+}
+
 function toFormState(s: HeroSlide): FormState {
   return {
     headline: s.headline,
@@ -49,8 +55,8 @@ function toFormState(s: HeroSlide): FormState {
     imageDesktop: s.imageDesktop,
     imageMobile: s.imageMobile ?? '',
     status: s.status,
-    startsAt: s.startsAt ? s.startsAt.slice(0, 16) : '',
-    endsAt: s.endsAt ? s.endsAt.slice(0, 16) : '',
+    startsAt: s.startsAt ? utcToLocal(s.startsAt) : '',
+    endsAt: s.endsAt ? utcToLocal(s.endsAt) : '',
   };
 }
 

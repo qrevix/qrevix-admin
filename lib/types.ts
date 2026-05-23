@@ -44,6 +44,8 @@ export interface Product {
   secondaryImage?: string;
   featured: boolean;
   images: string[];
+  specs?: Record<string, string>;
+  deletedAt?: string | null;
   createdAt: string;
 }
 

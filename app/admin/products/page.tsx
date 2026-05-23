@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Product, Category } from '@/lib/types';
 import { ImageUpload } from '@/components/admin/ImageUpload';
-import { Plus, Star } from 'lucide-react';
+import { Plus, Star, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const UNIT_PRESETS = ['piece', 'dozen', 'pack', 'box', 'set', 'pair', 'kg', 'gram', 'liter', 'ml', 'meter'];
@@ -43,6 +43,7 @@ export default function ProductsPage() {
     moq: '1',
     featured: false,
     images: [] as string[],
+    specs: [] as { key: string; value: string }[],
   });
   const [unitSelect, setUnitSelect] = useState<string>('piece');
 
@@ -72,7 +73,7 @@ export default function ProductsPage() {
 
   const handleCreate = () => {
     setSelectedProduct(null);
-    setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', unit: 'piece', moq: '1', featured: false, images: [] });
+    setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', unit: 'piece', moq: '1', featured: false, images: [], specs: [] });
     setUnitSelect('piece');
     setIsModalOpen(true);
   };
@@ -80,6 +81,8 @@ export default function ProductsPage() {
   const handleEdit = (product: Product) => {
     setSelectedProduct(product);
     const productUnit = product.unit || 'piece';
+    const specsObj = product.specs ?? {};
+    const specsArr = Object.entries(specsObj).map(([key, value]) => ({ key, value: String(value) }));
     setFormData({
       name: product.name,
       description: product.description,
@@ -90,6 +93,7 @@ export default function ProductsPage() {
       moq: String(product.moq ?? 1),
       featured: product.featured,
       images: product.images ?? [],
+      specs: specsArr,
     });
     setUnitSelect(UNIT_PRESETS.includes(productUnit) ? productUnit : CUSTOM_UNIT);
     setIsModalOpen(true);
@@ -118,13 +122,19 @@ export default function ProductsPage() {
     try {
       const category = categories.find((c) => c.id === formData.categoryId);
       const moqParsed = parseInt(formData.moq);
+      const specsMap: Record<string, string> = {};
+      for (const s of formData.specs) {
+        if (s.key.trim()) specsMap[s.key.trim()] = s.value.trim();
+      }
+      const { specs: _specs, ...rest } = formData;
       const payload = {
-        ...formData,
+        ...rest,
         price: parseFloat(formData.price),
         stock: parseInt(formData.stock),
         unit: (formData.unit || 'piece').trim() || 'piece',
         moq: Number.isFinite(moqParsed) && moqParsed >= 1 ? moqParsed : 1,
         categoryName: category?.name ?? '',
+        specs: specsMap,
       };
 
       if (selectedProduct) {
@@ -343,6 +353,49 @@ export default function ProductsPage() {
                 values={formData.images}
                 onChange={(urls) => setFormData({ ...formData, images: urls })}
               />
+            </div>
+            <div>
+              <Label>Specifications</Label>
+              <div className="mt-2 space-y-2">
+                {formData.specs.map((spec, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <Input
+                      placeholder="Key (e.g. Origin)"
+                      value={spec.key}
+                      onChange={(e) => {
+                        const updated = [...formData.specs];
+                        updated[idx] = { ...updated[idx], key: e.target.value };
+                        setFormData({ ...formData, specs: updated });
+                      }}
+                      className="flex-1"
+                    />
+                    <Input
+                      placeholder="Value (e.g. India)"
+                      value={spec.value}
+                      onChange={(e) => {
+                        const updated = [...formData.specs];
+                        updated[idx] = { ...updated[idx], value: e.target.value };
+                        setFormData({ ...formData, specs: updated });
+                      }}
+                      className="flex-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, specs: formData.specs.filter((_, i) => i !== idx) })}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, specs: [...formData.specs, { key: '', value: '' }] })}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  + Add specification
+                </button>
+              </div>
             </div>
             <div className="flex items-center justify-between">
               <Label htmlFor="featured">Featured Product</Label>

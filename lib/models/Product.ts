@@ -51,6 +51,8 @@ const ProductSchema = new mongoose.Schema(
     secondaryImage: { type: String, default: '' },
     featured: { type: Boolean, default: false },
     images: { type: [String], default: [] },
+    specs: { type: Map, of: String, default: {} },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

@@ -19,7 +19,11 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 export async function DELETE(_: NextRequest, { params }: { params: { id: string } }) {
   try {
     await connectToDatabase();
-    const category = await Category.findByIdAndDelete(params.id);
+    const category = await Category.findByIdAndUpdate(
+      params.id,
+      { deletedAt: new Date() },
+      { new: true },
+    );
     if (!category) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }

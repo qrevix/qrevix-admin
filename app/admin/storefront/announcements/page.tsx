@@ -62,11 +62,16 @@ export default function AnnouncementsPage() {
 
   function startEdit(item: Announcement) {
     setSelected(item);
+    const utcToLocal = (iso: string) => {
+      const d = new Date(iso);
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+    };
     setForm({
       message: item.message,
       status: item.status,
-      startsAt: item.startsAt ? item.startsAt.slice(0, 16) : '',
-      endsAt: item.endsAt ? item.endsAt.slice(0, 16) : '',
+      startsAt: item.startsAt ? utcToLocal(item.startsAt) : '',
+      endsAt: item.endsAt ? utcToLocal(item.endsAt) : '',
     });
     setOpen(true);
   }

@@ -5,7 +5,7 @@ import { Category } from '@/lib/models/Category';
 export async function GET() {
   try {
     await connectToDatabase();
-    const categories = await Category.find().sort({ createdAt: -1 });
+    const categories = await Category.find({ deletedAt: null }).sort({ createdAt: -1 });
     return NextResponse.json(categories.map((c) => c.toJSON()));
   } catch (error: any) {
     console.error('[GET /api/categories]', error);

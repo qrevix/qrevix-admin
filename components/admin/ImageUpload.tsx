@@ -47,6 +47,14 @@ export function ImageUpload({ values, onChange }: ImageUploadProps) {
     onChange(values.filter((_, i) => i !== index));
   };
 
+  const setAsMain = (index: number) => {
+    if (index === 0) return;
+    const reordered = [...values];
+    const [moved] = reordered.splice(index, 1);
+    reordered.unshift(moved);
+    onChange(reordered);
+  };
+
   return (
     <div className="space-y-3">
       {/* Uploaded images grid */}
@@ -55,11 +63,19 @@ export function ImageUpload({ values, onChange }: ImageUploadProps) {
           {values.map((url, i) => (
             <div key={i} className="relative group aspect-square rounded-lg overflow-hidden border border-border">
               <img src={url} alt={`Product ${i + 1}`} className="w-full h-full object-cover" />
-              {/* Primary badge */}
               {i === 0 && (
                 <span className="absolute top-1 left-1 text-[10px] bg-primary text-white px-1.5 py-0.5 rounded font-medium">
                   Main
                 </span>
+              )}
+              {i !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => setAsMain(i)}
+                  className="absolute bottom-1 left-1 text-[10px] bg-black/70 text-white px-1.5 py-0.5 rounded font-medium opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  Set as main
+                </button>
               )}
               <button
                 type="button"
