@@ -21,6 +21,7 @@ export default function CategoriesPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [formData, setFormData] = useState({ name: '', slug: '', description: '', imageUrl: '' });
+  const [errors, setErrors] = useState<{ name?: string; slug?: string; description?: string; imageUrl?: string }>({});
 
   useEffect(() => {
     fetchCategories();
@@ -42,6 +43,7 @@ export default function CategoriesPage() {
   const handleCreate = () => {
     setSelectedCategory(null);
     setFormData({ name: '', slug: '', description: '', imageUrl: '' });
+    setErrors({});
     setIsModalOpen(true);
   };
 
@@ -53,6 +55,7 @@ export default function CategoriesPage() {
       description: category.description,
       imageUrl: category.imageUrl || '',
     });
+    setErrors({});
     setIsModalOpen(true);
   };
 
@@ -62,6 +65,16 @@ export default function CategoriesPage() {
   };
 
   const handleSubmit = async () => {
+    const newErrors: { name?: string; slug?: string; description?: string; imageUrl?: string } = {};
+    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.slug.trim()) newErrors.slug = 'Slug is required';
+    if (!formData.description.trim()) newErrors.description = 'Description is required';
+    if (!formData.imageUrl) newErrors.imageUrl = 'Category image is required';
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+    setErrors({});
     setIsSaving(true);
     try {
       if (selectedCategory) {
@@ -155,25 +168,27 @@ export default function CategoriesPage() {
         >
           <div className="space-y-4">
             <div>
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">Name <span className="text-red-500">*</span></Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="Electronics"
               />
+              {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
             </div>
             <div>
-              <Label htmlFor="slug">Slug</Label>
+              <Label htmlFor="slug">Slug <span className="text-red-500">*</span></Label>
               <Input
                 id="slug"
                 value={formData.slug}
                 onChange={(e) => handleInputChange('slug', e.target.value)}
                 placeholder="electronics"
               />
+              {errors.slug && <p className="text-sm text-red-500 mt-1">{errors.slug}</p>}
             </div>
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Description <span className="text-red-500">*</span></Label>
               <Textarea
                 id="description"
                 value={formData.description}
@@ -181,9 +196,10 @@ export default function CategoriesPage() {
                 placeholder="Category description"
                 rows={3}
               />
+              {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description}</p>}
             </div>
             <div>
-              <Label>Category image</Label>
+              <Label>Category image <span className="text-red-500">*</span></Label>
               <ImageUpload
                 values={formData.imageUrl ? [formData.imageUrl] : []}
                 onChange={(urls) =>
@@ -193,6 +209,7 @@ export default function CategoriesPage() {
                   }))
                 }
               />
+              {errors.imageUrl && <p className="text-sm text-red-500 mt-1">{errors.imageUrl}</p>}
               <p className="mt-1 text-xs text-muted-foreground">
                 Used as the category tile on the storefront.
               </p>

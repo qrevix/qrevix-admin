@@ -21,6 +21,7 @@ import { Product, Category } from '@/lib/types';
 import { ImageUpload } from '@/components/admin/ImageUpload';
 import { Plus, Star, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
 
 const UNIT_PRESETS = ['piece', 'dozen', 'pack', 'box', 'set', 'pair', 'kg', 'gram', 'liter', 'ml', 'meter'];
 const CUSTOM_UNIT = '__custom__';
@@ -46,6 +47,7 @@ export default function ProductsPage() {
     specs: [] as { key: string; value: string }[],
   });
   const [unitSelect, setUnitSelect] = useState<string>('piece');
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchData();
@@ -75,6 +77,7 @@ export default function ProductsPage() {
     setSelectedProduct(null);
     setFormData({ name: '', description: '', price: '', categoryId: '', stock: '', unit: 'piece', moq: '1', featured: false, images: [], specs: [] });
     setUnitSelect('piece');
+    setFormErrors({});
     setIsModalOpen(true);
   };
 
@@ -96,6 +99,7 @@ export default function ProductsPage() {
       specs: specsArr,
     });
     setUnitSelect(UNIT_PRESETS.includes(productUnit) ? productUnit : CUSTOM_UNIT);
+    setFormErrors({});
     setIsModalOpen(true);
   };
 
@@ -117,7 +121,25 @@ export default function ProductsPage() {
     }
   };
 
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!formData.name.trim()) errors.name = 'Product name is required';
+    if (!formData.description.trim()) errors.description = 'Description is required';
+    if (!formData.unit.trim()) errors.unit = 'Unit is required';
+    if (!formData.moq || parseInt(formData.moq) < 1) errors.moq = 'MOQ must be at least 1';
+    if (!formData.price || parseFloat(formData.price) <= 0) errors.price = 'Price must be greater than 0';
+    if (!formData.stock && formData.stock !== '0') errors.stock = 'Stock is required';
+    if (!formData.categoryId) errors.categoryId = 'Category is required';
+    if (formData.images.length === 0) errors.images = 'At least one product image is required';
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async () => {
+    if (!validateForm()) return;
     setIsSaving(true);
     try {
       const category = categories.find((c) => c.id === formData.categoryId);
@@ -144,16 +166,23 @@ export default function ProductsPage() {
           body: JSON.stringify(payload),
         });
       } else {
-        await fetch('/api/products', {
+        const res = await fetch('/api/products', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          toast.error(data.error || 'Failed to create product');
+          return;
+        }
       }
+      toast.success(selectedProduct ? 'Product updated successfully' : 'Product created successfully');
       setIsModalOpen(false);
       fetchData();
     } catch (err) {
       console.error('Failed to save product', err);
+      toast.error('Failed to save product. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -240,31 +269,36 @@ export default function ProductsPage() {
         >
           <div className="space-y-4">
             <div>
-              <Label htmlFor="name">Product Name</Label>
+              <Label htmlFor="name">Product Name <span className="text-destructive">*</span></Label>
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setFormErrors((prev) => ({ ...prev, name: '' })); }}
                 placeholder="Wireless Headphones"
+                className=""
               />
+              {formErrors.name && <p className="text-sm text-destructive mt-1">{formErrors.name}</p>}
             </div>
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Description <span className="text-destructive">*</span></Label>
               <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, description: e.target.value }); setFormErrors((prev) => ({ ...prev, description: '' })); }}
                 placeholder="Product description"
                 rows={3}
+                className=""
               />
+              {formErrors.description && <p className="text-sm text-destructive mt-1">{formErrors.description}</p>}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="unit">Unit</Label>
+                <Label htmlFor="unit">Unit <span className="text-destructive">*</span></Label>
                 <Select
                   value={unitSelect}
                   onValueChange={(value) => {
                     setUnitSelect(value);
+                    setFormErrors((prev) => ({ ...prev, unit: '' }));
                     if (value === CUSTOM_UNIT) {
                       setFormData({ ...formData, unit: '' });
                     } else {
@@ -288,52 +322,59 @@ export default function ProductsPage() {
                   <Input
                     className="mt-2"
                     value={formData.unit}
-                    onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                    onChange={(e) => { setFormData({ ...formData, unit: e.target.value }); setFormErrors((prev) => ({ ...prev, unit: '' })); }}
                     placeholder="e.g. crate"
                   />
                 )}
+                {formErrors.unit && <p className="text-sm text-destructive mt-1">{formErrors.unit}</p>}
               </div>
               <div>
-                <Label htmlFor="moq">MOQ (Min. order qty)</Label>
+                <Label htmlFor="moq">MOQ (Min. order qty) <span className="text-destructive">*</span></Label>
                 <Input
                   id="moq"
                   type="number"
                   min="1"
                   step="1"
                   value={formData.moq}
-                  onChange={(e) => setFormData({ ...formData, moq: e.target.value })}
+                  onChange={(e) => { setFormData({ ...formData, moq: e.target.value }); setFormErrors((prev) => ({ ...prev, moq: '' })); }}
                   placeholder="1"
+                  className=""
                 />
+                {formErrors.moq && <p className="text-sm text-destructive mt-1">{formErrors.moq}</p>}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="price">Price per {formData.unit || 'unit'}</Label>
+                <Label htmlFor="price">Price per {formData.unit || 'unit'} <span className="text-destructive">*</span></Label>
                 <Input
                   id="price"
                   type="number"
                   step="0.01"
                   value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  onChange={(e) => { setFormData({ ...formData, price: e.target.value }); setFormErrors((prev) => ({ ...prev, price: '' })); }}
                   placeholder="0.00"
+                  className=""
                 />
+                {formErrors.price && <p className="text-sm text-destructive mt-1">{formErrors.price}</p>}
               </div>
               <div>
-                <Label htmlFor="stock">Stock ({formData.unit || 'units'})</Label>
+                <Label htmlFor="stock">Stock ({formData.unit || 'units'}) <span className="text-destructive">*</span></Label>
                 <Input
                   id="stock"
                   type="number"
                   value={formData.stock}
-                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                  onChange={(e) => { setFormData({ ...formData, stock: e.target.value }); setFormErrors((prev) => ({ ...prev, stock: '' })); }}
                   placeholder="0"
+                  className=""
                 />
+                {formErrors.stock && <p className="text-sm text-destructive mt-1">{formErrors.stock}</p>}
               </div>
             </div>
             <div>
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">Category <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.categoryId}
-                onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
+                onValueChange={(value) => { setFormData({ ...formData, categoryId: value }); setFormErrors((prev) => ({ ...prev, categoryId: '' })); }}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select a category" />
@@ -346,13 +387,15 @@ export default function ProductsPage() {
                   ))}
                 </SelectContent>
               </Select>
+              {formErrors.categoryId && <p className="text-sm text-destructive mt-1">{formErrors.categoryId}</p>}
             </div>
             <div>
-              <Label>Product Images</Label>
+              <Label>Product Images <span className="text-destructive">*</span></Label>
               <ImageUpload
                 values={formData.images}
-                onChange={(urls) => setFormData({ ...formData, images: urls })}
+                onChange={(urls) => { setFormData({ ...formData, images: urls }); setFormErrors((prev) => ({ ...prev, images: '' })); }}
               />
+              {formErrors.images && <p className="text-sm text-destructive mt-1">{formErrors.images}</p>}
             </div>
             <div>
               <Label>Specifications</Label>
