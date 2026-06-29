@@ -126,7 +126,7 @@ export default function DashboardPage() {
               produce on a fresh setup.
             </p>
           </div>
-          <Button
+          {/* <Button
             variant="outline"
             onClick={() => {
               setSeedMessage(null);
@@ -136,7 +136,7 @@ export default function DashboardPage() {
           >
             <Sparkles className="w-4 h-4" />
             Seed sample data
-          </Button>
+          </Button> */}
         </div>
 
         {seedMessage && (
