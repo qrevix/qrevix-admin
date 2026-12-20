@@ -9,13 +9,13 @@ import {
   FolderTree,
   ChevronLeft,
   ChevronRight,
-  Leaf,
   Images,
   Star,
   Megaphone,
   Tag,
   FileText,
 } from 'lucide-react';
+import { QrevixMark } from './QrevixMark';
 import { cn } from '@/lib/utils';
 
 const menuItems = [
@@ -48,9 +48,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className="flex items-center justify-between border-b border-green-900/50 p-5">
         {!collapsed ? (
           <Link href="/admin/dashboard" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/15 text-green-300">
-              <Leaf className="h-5 w-5" strokeWidth={2.2} />
-            </span>
+            <QrevixMark className="h-9 w-9" />
             <span className="font-display text-lg font-bold tracking-tight text-white">
               Qrevix <span className="text-green-300">Admin</span>
             </span>
@@ -58,10 +56,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         ) : (
           <Link
             href="/admin/dashboard"
-            className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/15 text-green-300"
+            className="mx-auto flex h-9 w-9 items-center justify-center"
             aria-label="Qrevix Admin"
           >
-            <Leaf className="h-5 w-5" strokeWidth={2.2} />
+            <QrevixMark className="h-9 w-9" />
           </Link>
         )}
         <button
