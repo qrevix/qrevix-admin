@@ -123,7 +123,7 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
             <p className="text-muted-foreground mt-1">
               Overview of your store. Use the seed button to populate sample
-              produce on a fresh setup.
+              products on a fresh setup.
             </p>
           </div>
           {/* <Button
@@ -290,7 +290,7 @@ export default function DashboardPage() {
         <Dialog open={seedOpen} onOpenChange={setSeedOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Seed sample produce data?</DialogTitle>
+              <DialogTitle>Seed sample data?</DialogTitle>
               <DialogDescription>
                 Upserts 4 categories (Fruits, Vegetables, Leafy Greens, Herbs)
                 and 6 sample products. This is idempotent — running it again

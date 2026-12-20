@@ -17,8 +17,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Qrevix — Admin',
-  description: 'Admin panel for the Qrevix B2B marketplace',
+  title: { default: 'Qrevix Admin', template: '%s · Qrevix Admin' },
+  description: 'Admin panel for the Qrevix wholesale marketplace',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
