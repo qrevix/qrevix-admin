@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { DM_Sans, Outfit } from 'next/font/google';
+import { Bowlby_One, DM_Sans, Outfit } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -13,6 +13,14 @@ const dmSans = DM_Sans({
 const outfit = Outfit({
   subsets: ['latin'],
   variable: '--font-outfit',
+  display: 'swap',
+});
+
+// Only the logo uses this one.
+const bowlby = Bowlby_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-bowlby',
   display: 'swap',
 });
 
@@ -39,7 +47,7 @@ export default function RootLayout({
         },
       }}
     >
-      <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
+      <html lang="en" className={`${dmSans.variable} ${outfit.variable} ${bowlby.variable}`}>
         <body className="font-sans antialiased">
           {children}
           <Toaster />
