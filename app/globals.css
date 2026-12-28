@@ -66,3 +66,13 @@
     font-family: var(--font-outfit), system-ui, sans-serif;
   }
 }
+
+/* ---------- Crates logo (components/admin/CratesLogo.tsx) ---------- */
+.crates-logo{display:inline-flex;flex:none;font-family:var(--font-bowlby),Impact,sans-serif;font-weight:400;line-height:1;color:#14110F;white-space:nowrap;text-transform:uppercase}
+.crates-logo>span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.14em;height:1.28em;margin:0 .02em;border:max(2px,.075em) solid #14110F;border-radius:.16em;box-shadow:max(2px,.075em) max(2px,.075em) 0 #14110F}
+.crates-logo>span:nth-child(1){background:#FF6B1A;rotate:-5deg}
+.crates-logo>span:nth-child(2){background:#FFC21A;rotate:3deg}
+.crates-logo>span:nth-child(3){background:#58C232;rotate:-2deg}
+.crates-logo>span:nth-child(4){background:#FF5A45;rotate:4deg}
+.crates-logo>span:nth-child(5){background:#FF8E1F;rotate:-3deg}
+.crates-logo>span:nth-child(6){background:#FFC21A;rotate:5deg}

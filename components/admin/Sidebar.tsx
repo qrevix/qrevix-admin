@@ -15,7 +15,7 @@ import {
   Tag,
   FileText,
 } from 'lucide-react';
-import { QrevixMark } from './QrevixMark';
+import { CratesLogo } from './CratesLogo';
 import { cn } from '@/lib/utils';
 
 const menuItems = [
@@ -48,10 +48,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className="flex items-center justify-between border-b border-green-900/50 p-5">
         {!collapsed ? (
           <Link href="/admin/dashboard" className="flex items-center gap-2">
-            <QrevixMark className="h-9 w-9" />
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Qrevix <span className="text-green-300">Admin</span>
-            </span>
+            <CratesLogo className="text-[15px]" />
+            <span className="font-display text-base font-bold tracking-tight text-green-300">Admin</span>
           </Link>
         ) : (
           <Link
@@ -59,7 +57,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             className="mx-auto flex h-9 w-9 items-center justify-center"
             aria-label="Qrevix Admin"
           >
-            <QrevixMark className="h-9 w-9" />
+            <CratesLogo single className="text-[24px]" />
           </Link>
         )}
         <button

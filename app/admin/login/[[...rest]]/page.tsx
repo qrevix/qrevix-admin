@@ -1,5 +1,5 @@
 import { SignIn } from '@clerk/nextjs';
-import { QrevixMark } from '@/components/admin/QrevixMark';
+import { CratesLogo } from '@/components/admin/CratesLogo';
 
 export default function LoginPage() {
   return (
@@ -8,11 +8,9 @@ export default function LoginPage() {
 
       <div className="relative flex w-full max-w-5xl flex-col items-center gap-10 lg:flex-row lg:justify-between">
         <div className="hidden max-w-md lg:block">
-          <div className="flex items-center gap-2">
-            <QrevixMark className="h-10 w-10" />
-            <span className="font-display text-xl font-bold tracking-tight">
-              Qrevix <span className="text-green-300">Admin</span>
-            </span>
+          <div className="flex items-center gap-3">
+            <CratesLogo className="text-[26px]" />
+            <span className="font-display text-xl font-bold tracking-tight text-green-300">Admin</span>
           </div>
           <h2 className="mt-6 font-display text-4xl font-bold leading-tight">
             Manage your Qrevix store.
